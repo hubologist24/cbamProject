@@ -1,0 +1,189 @@
+{
+  "_comment": "VERIFY against current CBAM Regulation (EU) 2023/956 (as amended by Regulation (EU) 2025/2083 'CBAM simplification omnibus') + Implementing/Delegated acts before demo. Every value below is configuration, not code. Jurists update by adding a new version (UI: Rules page, admin role) - the engine picks the latest version effective on the period start date.",
+  "rules": [
+    {
+      "rule_key": "cbam.covered_goods",
+      "version": "2023.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Reg. (EU) 2023/956 Annex I",
+      "description": "CN codes in scope, by sector. Longest-prefix match; exclusions override.",
+      "verify_note": "VERIFY CN list against Annex I as amended and current Combined Nomenclature.",
+      "value": {
+        "sectors": {
+          "cement": {"include": ["25070080", "25231000", "25232100", "25232900", "25233000", "25239000"], "exclude": []},
+          "electricity": {"include": ["27160000"], "exclude": []},
+          "fertilisers": {"include": ["28080000", "2814", "28342100", "3102", "3105"], "exclude": ["31056000"]},
+          "iron_steel": {
+            "include": ["26011200", "72", "7301", "7302", "730300", "7304", "7305", "7306", "7307", "7308", "730900", "7310", "731100", "7318", "7326"],
+            "exclude": ["72022", "72023000", "72025000", "72027000", "72028000", "72029100", "72029200", "72029300", "72029910", "72029930", "72029980", "7204"]
+          },
+          "aluminium": {"include": ["7601", "7603", "7604", "7605", "7606", "7607", "7608", "76090000", "7610", "76110000", "7612", "76130000", "7614", "7616"], "exclude": []},
+          "hydrogen": {"include": ["28041000"], "exclude": []}
+        }
+      }
+    },
+    {
+      "rule_key": "cbam.indirect_emissions_scope",
+      "version": "2023.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Impl. Reg. (EU) 2023/1773 (transitional reporting)",
+      "description": "Transitional period: indirect emissions reported for all sectors.",
+      "verify_note": "VERIFY",
+      "value": {"cement": true, "fertilisers": true, "iron_steel": true, "aluminium": true, "hydrogen": true, "electricity": false}
+    },
+    {
+      "rule_key": "cbam.indirect_emissions_scope",
+      "version": "2026.1",
+      "effective_from": "2026-01-01",
+      "legal_ref": "Reg. (EU) 2023/956 Art. 7, Annex II",
+      "description": "Definitive regime: indirect emissions count toward the obligation only for Annex II sectors (cement, fertilisers). Iron/steel, aluminium, hydrogen: direct only (indirect still tracked).",
+      "verify_note": "VERIFY Annex II list and any Commission review under Art. 30.",
+      "value": {"cement": true, "fertilisers": true, "iron_steel": false, "aluminium": false, "hydrogen": false, "electricity": false}
+    },
+    {
+      "rule_key": "cbam.actual_data_requirements",
+      "version": "2023.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Impl. Reg. (EU) 2023/1773",
+      "description": "Transitional: actual data accepted without accredited verification.",
+      "verify_note": "VERIFY",
+      "value": {"require_third_party_verification": false}
+    },
+    {
+      "rule_key": "cbam.actual_data_requirements",
+      "version": "2026.1",
+      "effective_from": "2026-01-01",
+      "legal_ref": "Reg. (EU) 2023/956 Art. 8, Annex VI",
+      "description": "Definitive: actual embedded emissions must be verified by an accredited verifier; otherwise default values apply.",
+      "verify_note": "VERIFY verification rules in the definitive-period implementing act.",
+      "value": {"require_third_party_verification": true}
+    },
+    {
+      "rule_key": "cbam.default_value_markup",
+      "version": "2023.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Impl. Reg. (EU) 2023/1773",
+      "description": "Transitional: no markup on default values.",
+      "verify_note": "VERIFY",
+      "value": {"default_pct": 0}
+    },
+    {
+      "rule_key": "cbam.default_value_markup",
+      "version": "2026.1",
+      "effective_from": "2026-01-01",
+      "legal_ref": "Implementing act on default values (definitive period)",
+      "description": "Definitive: progressive markup on default values to incentivise actual data. Fertilisers carry a reduced markup.",
+      "verify_note": "VERIFY percentages and sector overrides against the adopted implementing regulation on default values.",
+      "value": {"by_year": {"2026": 10, "2027": 20, "2028": 30}, "sector_overrides": {"fertilisers": {"2026": 1, "2027": 1, "2028": 1}}}
+    },
+    {
+      "rule_key": "cbam.complex_goods",
+      "version": "2026.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Reg. (EU) 2023/956 Annex IV §3; Impl. Reg. Annex II (relevant precursors)",
+      "description": "Complex goods and their relevant precursors. A submission for a complex good must declare each precursor, otherwise the whole good falls back to its default value.",
+      "verify_note": "VERIFY precursor mapping per production route (subset configured for demo goods).",
+      "value": {
+        "7306": {"precursors": ["7208"], "label": "Tubes/pipes from hot-rolled flat"},
+        "7604": {"precursors": ["7601"], "label": "Aluminium bars/profiles from unwrought aluminium"},
+        "7208": {"precursors": [], "label": "Hot-rolled flat (simple at installation boundary in demo)"},
+        "7601": {"precursors": [], "label": "Unwrought aluminium (simple)"}
+      }
+    },
+    {
+      "rule_key": "cbam.obligation_phase_in",
+      "version": "2026.1",
+      "effective_from": "2026-01-01",
+      "legal_ref": "Reg. (EU) 2023/956 Art. 31; Dir. 2003/87/EC Art. 10a(1a)",
+      "description": "Share of embedded emissions requiring certificates as free allocation phases out. Engine uses this as a simplified proxy for the benchmark-based free-allocation adjustment.",
+      "verify_note": "VERIFY: legal adjustment is computed with product benchmarks x CBAM factor; this % proxy is for planning only.",
+      "value": {"by_year": {"2026": 2.5, "2027": 5, "2028": 10, "2029": 22.5, "2030": 48.5, "2031": 61, "2032": 73.5, "2033": 86, "2034": 100}}
+    },
+    {
+      "rule_key": "cbam.de_minimis",
+      "version": "2026.1",
+      "effective_from": "2026-01-01",
+      "legal_ref": "Reg. (EU) 2023/956 Art. 2a as inserted by Reg. (EU) 2025/2083",
+      "description": "Simplified regime for low-volume importers: annual mass threshold below which no CBAM obligation applies (electricity and hydrogen excluded from the mass count).",
+      "verify_note": "VERIFY threshold and excluded sectors.",
+      "value": {"annual_mass_threshold_t": 50, "excluded_sectors": ["electricity", "hydrogen"]}
+    },
+    {
+      "rule_key": "cbam.plausibility",
+      "version": "internal.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Internal data-quality policy (not law)",
+      "description": "Flag actual values deviating strongly from defaults for human review before sign-off.",
+      "verify_note": "Internal policy - tune with pilot customers.",
+      "value": {"max_deviation_from_default_pct": 60}
+    },
+    {
+      "rule_key": "cbam.certificates",
+      "version": "2026.1",
+      "effective_from": "2026-01-01",
+      "legal_ref": "Reg. (EU) 2023/956 Art. 20-24 as amended",
+      "description": "Certificate mechanics used by the planner.",
+      "verify_note": "VERIFY quarterly holding %, sale start date, pricing basis per year.",
+      "value": {
+        "quarterly_holding_pct": 50,
+        "quarterly_holding_from": "2027-01-01",
+        "price_basis": {"2026": "quarterly average of EU ETS auction clearing prices", "2027+": "weekly average of EU ETS auction clearing prices"},
+        "sales_start": "2027-02-01"
+      }
+    },
+    {
+      "rule_key": "cbam.timeline",
+      "version": "2026.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Reg. (EU) 2023/956 as amended by Reg. (EU) 2025/2083",
+      "description": "Milestones driving the compliance countdown.",
+      "verify_note": "VERIFY every date before demo.",
+      "value": {
+        "milestones": [
+          {"date": "2023-10-01", "label": "Transitional period starts (reporting only)", "kind": "regime"},
+          {"date": "2026-01-01", "label": "Definitive regime starts - obligation accrues on 2026 imports", "kind": "regime"},
+          {"date": "2026-03-31", "label": "Authorised CBAM declarant application deadline (to keep importing while pending)", "kind": "declarant"},
+          {"date": "2026-10-31", "label": "Internal: Q3-2026 compliance package sign-off", "kind": "internal"},
+          {"date": "2027-01-31", "label": "Internal: Q4-2026 compliance package sign-off", "kind": "internal"},
+          {"date": "2027-02-01", "label": "Sale of CBAM certificates starts (for 2026 imports)", "kind": "certificates"},
+          {"date": "2027-03-31", "label": "First quarterly certificate holding check (50% of YTD embedded emissions)", "kind": "certificates"},
+          {"date": "2027-09-30", "label": "First annual CBAM declaration (2026 imports) + certificate surrender", "kind": "declaration"}
+        ]
+      }
+    },
+    {
+      "rule_key": "cbam.mock_price_series",
+      "version": "mock.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "MOCK - not market data",
+      "description": "MOCK EU ETS / CBAM certificate price series (EUR/tCO2e). Replace with real feed (see app/pricing.py stub).",
+      "verify_note": "MOCK DATA - clearly labelled in UI.",
+      "value": {
+        "monthly": {
+          "2026-01": 78.4, "2026-02": 80.1, "2026-03": 76.9, "2026-04": 74.2, "2026-05": 77.8, "2026-06": 81.5,
+          "2026-07": 83.0, "2026-08": 79.6, "2026-09": 82.4, "2026-10": 85.1, "2026-11": 84.3
+        },
+        "annual_forecast": {"2026": 80, "2027": 88, "2028": 95, "2029": 105, "2030": 115, "2031": 122, "2032": 128, "2033": 134, "2034": 140},
+        "scenarios": {"low": 0.75, "base": 1.0, "high": 1.3}
+      }
+    },
+    {
+      "rule_key": "agent.chaser_policy",
+      "version": "internal.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Internal agent policy (not law)",
+      "description": "Supplier-chaser escalation ladder: days without reply before each step.",
+      "verify_note": "Internal policy.",
+      "value": {"steps": ["initial_request", "reminder", "final_reminder", "flag_non_responsive"], "days_between_steps": 7, "cooldown_after_flag_days": 30}
+    },
+    {
+      "rule_key": "agent.extraction_policy",
+      "version": "internal.1",
+      "effective_from": "2023-10-01",
+      "legal_ref": "Internal agent policy (not law)",
+      "description": "Extractor confidence threshold below which a field is highlighted as LOW CONFIDENCE in the review queue. ALL extracted data requires human approval regardless.",
+      "verify_note": "Internal policy.",
+      "value": {"low_confidence_threshold": 0.85}
+    }
+  ]
+}

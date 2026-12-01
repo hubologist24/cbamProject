@@ -1,0 +1,13 @@
+{
+  "_comment": "MOCK default values (tCO2e per tonne of good, cradle-to-gate incl. precursors). VERIFY against the Commission's published definitive-period default values (per country of origin) before demo. country=null means global fallback.",
+  "factors": [
+    {"cn_code": "7208", "country": null, "direct_see": 2.05, "indirect_see": 0.32, "version": "2026.mock1", "source": "MOCK default - VERIFY"},
+    {"cn_code": "7208", "country": "CN", "direct_see": 2.38, "indirect_see": 0.46, "version": "2026.mock1", "source": "MOCK default - VERIFY"},
+    {"cn_code": "7306", "country": null, "direct_see": 2.21, "indirect_see": 0.41, "version": "2026.mock1", "source": "MOCK default - VERIFY"},
+    {"cn_code": "7601", "country": null, "direct_see": 1.85, "indirect_see": 10.50, "version": "2026.mock1", "source": "MOCK default - VERIFY"},
+    {"cn_code": "7601", "country": "CN", "direct_see": 2.12, "indirect_see": 13.80, "version": "2026.mock1", "source": "MOCK default - VERIFY"},
+    {"cn_code": "7604", "country": null, "direct_see": 1.97, "indirect_see": 10.95, "version": "2026.mock1", "source": "MOCK default - VERIFY"},
+    {"cn_code": "2523", "country": null, "direct_see": 0.86, "indirect_see": 0.06, "version": "2026.mock1", "source": "MOCK default - VERIFY"},
+    {"cn_code": "3102", "country": null, "direct_see": 2.52, "indirect_see": 0.18, "version": "2026.mock1", "source": "MOCK default - VERIFY"}
+  ]
+}

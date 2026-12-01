@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cbam
+      POSTGRES_PASSWORD: cbam
+      POSTGRES_DB: cbam
+    ports:
+      - "5433:5432"   # exposed for psql inspection during the demo (tamper-proof trigger demo)
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cbam"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://cbam:cbam@db:5432/cbam
+      APP_SECRET: ${APP_SECRET:-change-me-demo-secret}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      EMAIL_MODE: ${EMAIL_MODE:-simulated}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-}
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
